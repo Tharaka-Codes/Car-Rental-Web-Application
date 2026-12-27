@@ -29,7 +29,11 @@ test("guest requests a hire and admin approves then removes the test record", as
   await modal.locator('[name="pickup"]').fill("Test hotel");
   await modal.getByText("Request reservation").click();
   await expect(modal.getByText("Request received")).toBeVisible();
+  const refresh = page.waitForResponse((response) =>
+    response.url().endsWith("/api/availability"),
+  );
   await modal.getByText("Done").click();
+  expect((await refresh).status()).toBe(200);
   await page.goto(url + "/admin");
   await page.waitForLoadState("networkidle");
   await page
@@ -78,6 +82,7 @@ test("admin adds, edits and deletes a photo", async ({ page }) => {
   await modal.getByText("Confirm permanent deletion").click();
   await expect(row).toHaveCount(0);
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator('[name="password"]')).toBeVisible();
 });
 test("public pages fit mobile and desktop widths", async ({ page }) => {
   for (const width of [320, 390, 768, 1280]) {

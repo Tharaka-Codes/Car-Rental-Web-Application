@@ -1,4 +1,5 @@
 "use client";
+import { useId } from "react";
 import { useFormContext } from "react-hook-form";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -49,17 +50,19 @@ export function Field({
     register,
     formState: { errors },
   } = useFormContext();
+  const uid = useId();
   const error = errors[name]?.message;
   const props = {
     ...register(name, { valueAsNumber: type === "number" }),
-    id: name,
+    id: uid,
+    "aria-describedby": error ? uid + "-error" : undefined,
     "aria-invalid": !!error,
   };
   return (
     <div className={"min-w-0 " + (Icon ? "flex gap-3 items-start" : "")}>
       {Icon && <Icon className="text-deep size-6 mt-1" strokeWidth={1.7} />}
       <div className="min-w-0 flex-1">
-        <Label htmlFor={name}>{label}</Label>
+        <Label htmlFor={uid}>{label}</Label>
         {choices ? (
           <NativeSelect {...props}>
             {(Array.isArray(choices)
@@ -77,7 +80,11 @@ export function Field({
           <Input {...props} min={min} type={type} />
         )}
         {error && (
-          <p className="text-destructive text-sm" role="alert">
+          <p
+            className="text-destructive text-sm"
+            id={uid + "-error"}
+            role="alert"
+          >
             {String(error)}
           </p>
         )}

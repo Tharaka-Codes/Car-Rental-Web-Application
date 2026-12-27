@@ -37,11 +37,12 @@ export default async function Section({ params }: Props) {
         <div className="wrap mt-12">
           {url === "/gallery" ? (
             <div className="grid sm:grid-cols-2 gap-7">
-              {c.gallery.map((p) => (
+              {c.gallery.map((p, index) => (
                 <figure key={p.id}>
                   <Image
                     width={700}
                     height={365}
+                    loading={index === 0 ? "eager" : "lazy"}
                     src={p.image}
                     alt={p.caption}
                     className="w-full aspect-[1.9] object-cover"
@@ -69,6 +70,7 @@ export default async function Section({ params }: Props) {
           ) : (
             <div className="grid md:grid-cols-2 gap-10 items-center">
               <Image
+                loading="eager"
                 src={s.hero}
                 width={960}
                 height={660}

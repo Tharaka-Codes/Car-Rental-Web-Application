@@ -28,7 +28,7 @@ import {
   TableCell,
 } from "../ui/table";
 import { api, CustomerFields, Field, notify, issue } from "../forms";
-import { Pager } from "./console";
+import { Pager } from "./pager";
 const statuses = editSchema.shape.status.options;
 type Result = {
   rows: Booking[];

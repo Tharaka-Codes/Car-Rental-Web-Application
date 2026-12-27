@@ -139,9 +139,11 @@
   overflow-y: auto;
 }
 .hero-photo {
-  height: 37.7vw;
+  min-height: 37.7vw;
+  display: grid;
 }
 .hero-copy {
+  overflow-wrap: anywhere;
   font-size: clamp(3rem, 6.1vw, 7rem);
   line-height: 1.02;
   letter-spacing: -0.036em;

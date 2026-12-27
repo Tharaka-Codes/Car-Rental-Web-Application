@@ -5,12 +5,12 @@ export const id = z.string().regex(/^[a-zA-Z0-9-]{1,48}$/);
 const phone = z
   .string()
   .trim()
-  .regex(/^\+?[\d ()-]{7,24}$/)
+  .regex(/^\+?[\d ()-]{7,24}$/, "Enter a phone number.")
   .refine(
     (v) => /^\d{7,15}$/.test(v.replace(/\D/g, "")),
     "Enter a phone number",
   );
-const email = z.email().max(150);
+const email = z.email({ error: "Enter a valid email address." }).max(150);
 const image = z
   .string()
   .regex(
@@ -76,8 +76,8 @@ export const local = (ms: number) =>
   new Date(ms + 19800000).toISOString().slice(0, 16);
 export const money = (price: number) => "LKR " + price.toLocaleString("en-US");
 const slot = z.object({
-  date: z.iso.date(),
-  time: z.iso.time({ precision: -1 }),
+  date: z.iso.date({ error: "Choose a date." }),
+  time: z.iso.time({ precision: -1, error: "Choose a time." }),
 });
 export const future = (s: z.infer<typeof slot>) =>
   when(s.date, s.time) > Date.now() &&

@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { Pager } from "./console";
+import { Pager } from "./pager";
 type Section = keyof typeof schemas;
 type RecordData = Record<string, string | number>;
 const names = {
@@ -254,12 +254,14 @@ function Editor({
             )}
             <Input
               type="file"
+              {...f.register("upload")}
               id="photo"
               accept="image/png,image/jpeg,image/webp"
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
                 if (!photoSchema.safeParse(file).success) {
+                  event.target.value = "";
                   f.setError(photo, {
                     message: "Select a supported image under 5 MB.",
                   });

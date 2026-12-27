@@ -167,7 +167,7 @@ export function Fleet({
           )}
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.map((v) => (
+          {cars.map((v, index) => (
             <Card key={v.id} className="gap-0 py-0 shadow-none ring-border">
               <button
                 onClick={() => select(v)}
@@ -175,6 +175,7 @@ export function Fleet({
                 aria-label={"View " + v.name}
               >
                 <Image
+                  loading={!home && index === 0 ? "eager" : "lazy"}
                   src={v.image}
                   alt={v.name}
                   fill

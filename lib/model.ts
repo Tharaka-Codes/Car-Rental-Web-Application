@@ -14,7 +14,7 @@ const email = z.email({ error: "Enter a valid email address." }).max(150);
 const image = z
   .string()
   .regex(
-    /^\/(images\/(kdh|kdh-coast|axio|yaris)\.webp|api\/photo\/[a-f0-9]{24})$/,
+    /^\/(images\/(kdh|kdh-coast|axio|yaris|axio-roses|axio-bows|axio-ribbon|yaris-red|yaris-sunset|yaris-orchids)\.webp|api\/photo\/[a-f0-9]{24})$/,
     "Choose a photo",
   );
 export const schemas = {
@@ -46,7 +46,13 @@ export const schemas = {
     price: z.int().positive().max(100000000),
     details: line(500),
   }),
-  gallery: z.object({ id, caption: line(), image }),
+  gallery: z.object({
+    id,
+    caption: line(),
+    image,
+    width: z.int().positive().optional(),
+    height: z.int().positive().optional(),
+  }),
   faq: z.object({ id, question: line(180), answer: line(1000) }),
 };
 export const catalogSchema = z

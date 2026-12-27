@@ -36,22 +36,18 @@ export default async function Section({ params }: Props) {
       ) : (
         <div className="wrap mt-12">
           {url === "/gallery" ? (
-            <div className="grid sm:grid-cols-2 gap-7">
+            <div className="columns-2 gap-3 sm:gap-5 lg:columns-3">
               {c.gallery.map((p, index) => (
-                <figure key={p.id}>
-                  <Image
-                    width={700}
-                    height={365}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    src={p.image}
-                    alt={p.caption}
-                    className="w-full aspect-[1.9] object-cover"
-                    sizes="(min-width:640px) 45vw,90vw"
-                  />
-                  <figcaption className="font-bold text-xl mt-3">
-                    {p.caption}
-                  </figcaption>
-                </figure>
+                <Image
+                  key={p.id}
+                  width={p.width ?? 700}
+                  height={p.height ?? 365}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  src={p.image}
+                  alt={p.caption}
+                  className="mb-3 block h-auto w-full break-inside-avoid sm:mb-5"
+                  sizes="(min-width:1440px) 414px, (min-width:1024px) 30vw, 45vw"
+                />
               ))}
             </div>
           ) : url === "/faq" ? (

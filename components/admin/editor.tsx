@@ -73,7 +73,9 @@ function fields(c: Catalog): Record<Section, FieldProps[]> {
       { name: "hours", label: "Duration (hours)", type: "number" },
       { name: "details", label: "What is included?", type: "textarea" },
     ],
-    gallery: [{ name: "caption", label: "Caption" }],
+    gallery: [
+      { name: "caption", label: "Image description for screen readers" },
+    ],
     faq: [
       { name: "question", label: "Question" },
       { name: "answer", label: "Answer", type: "textarea" },
@@ -227,7 +229,9 @@ function Editor({
           ? list.filter((v) => v.id !== item.id)
           : exists
             ? list.map((v) => (v.id === item.id ? data : v))
-            : [...list, data];
+            : section === "gallery"
+              ? [data, ...list]
+              : [...list, data];
     try {
       await api("save", { ...c, [section]: next });
       await client.invalidateQueries({ queryKey: ["catalog"] });

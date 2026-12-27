@@ -34,6 +34,14 @@ const vehicles = fleet.map(({ id, name, seats, fuel }) => ({
   transmission: "Automatic",
   visibility: "Listed",
 }));
+const [kdh, axio, yaris] = vehicles.map((v) => ({
+  id: v.id,
+  caption: v.name,
+  image: v.image,
+}));
+function wedding(id: string, caption: string, height: number) {
+  return { id, caption, image: `/images/${id}.webp`, width: 412, height };
+}
 export const demo = catalogSchema.parse({
   revision: 0,
   settings: {
@@ -69,7 +77,21 @@ export const demo = catalogSchema.parse({
       details: "Includes a driver and up to 150 km. Plan your stops with us.",
     },
   ]),
-  gallery: vehicles.map((v) => ({ id: v.id, caption: v.name, image: v.image })),
+  gallery: [
+    wedding("axio-roses", "White Axio with blush roses and ivory tulle", 620),
+    yaris,
+    wedding("axio-ribbon", "Pink roses and a satin bow on the Axio door", 412),
+    wedding("yaris-red", "Blue Yaris with red roses under a floral arch", 490),
+    wedding("axio-bows", "Peach flowers and trailing ribbons on the Axio", 452),
+    kdh,
+    wedding("yaris-orchids", "White orchids on the blue Yaris bonnet", 412),
+    axio,
+    wedding(
+      "yaris-sunset",
+      "Yaris with white flowers at sunset by the sea",
+      620,
+    ),
+  ],
   faq: [
     [
       "How do I reserve a vehicle?",

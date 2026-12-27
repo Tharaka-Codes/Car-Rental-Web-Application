@@ -191,7 +191,9 @@ export function Fleet({
                   className="object-cover motion-safe:transition-transform duration-500 hover:scale-105"
                 />
                 <span className="absolute left-4 top-4 bg-background px-3 py-1 font-bold">
-                  {[...new Set(v.offers.map((p) => p.category))].join(" & ")}
+                  {[...new Set(v.offers.map((p) => p.category))]
+                    .sort()
+                    .join(" & ")}
                 </span>
               </button>
               <div className="p-5">

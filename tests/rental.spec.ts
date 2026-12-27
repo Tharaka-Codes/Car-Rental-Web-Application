@@ -58,7 +58,7 @@ test("admin adds, edits and deletes a photo", async ({ page }) => {
   const modal = page.getByRole("dialog");
   const name = "Gallery " + Date.now();
   await modal.locator('[name="caption"]').fill(name);
-  await modal.locator("#photo").setInputFiles("public/images/car1.webp");
+  await modal.locator("#photo").setInputFiles("public/images/axio.webp");
   await expect(modal.getByAltText("Preview")).toBeVisible();
   await expect
     .poll(() =>

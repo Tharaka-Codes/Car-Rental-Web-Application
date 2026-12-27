@@ -14,7 +14,7 @@ const email = z.email({ error: "Enter a valid email address." }).max(150);
 const image = z
   .string()
   .regex(
-    /^\/(images\/(car[0-5]|coast)\.webp|api\/photo\/[a-f0-9]{24})$/,
+    /^\/(images\/(kdh|kdh-coast|axio|yaris)\.webp|api\/photo\/[a-f0-9]{24})$/,
     "Choose a photo",
   );
 export const schemas = {

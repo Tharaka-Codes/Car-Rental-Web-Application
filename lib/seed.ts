@@ -1,18 +1,37 @@
 import { catalogSchema } from "./model";
-const vehicles = [
-  "Mercedes-Benz E-Class",
-  "Toyota Land Cruiser Prado",
-  "Toyota Hiace",
-  "BMW 5 Series",
-  "Toyota Prius",
-  "Honda Vezel",
-].map((name, i) => ({
+const fleet = [
+  {
+    id: "kdh",
+    name: "Toyota Hiace KDH",
+    seats: 12,
+    fuel: "Diesel",
+    hire: 20000,
+    tour: 22000,
+  },
+  {
+    id: "axio",
+    name: "Toyota Corolla Axio",
+    seats: 4,
+    fuel: "Hybrid",
+    hire: 15000,
+    tour: 12500,
+  },
+  {
+    id: "yaris",
+    name: "Toyota Yaris",
+    seats: 4,
+    fuel: "Petrol",
+    hire: 15000,
+    tour: 12500,
+  },
+];
+const vehicles = fleet.map(({ id, name, seats, fuel }) => ({
+  id,
   name,
-  id: "v" + i,
-  image: "/images/car" + i + ".webp",
-  seats: [4, 7, 12, 4, 4, 5][i],
+  seats,
+  fuel,
+  image: `/images/${id}.webp`,
   transmission: "Automatic",
-  fuel: ["Petrol", "Diesel", "Diesel", "Petrol", "Hybrid", "Hybrid"][i],
   visibility: "Listed",
 }));
 export const demo = catalogSchema.parse({
@@ -27,38 +46,28 @@ export const demo = catalogSchema.parse({
       "From wedding hires to island tours, find the right ride in Sri Lanka.",
     about:
       "We bring wedding cars and island tours together in one place. Based in Colombo, our team helps you plan the drive, from a morning ceremony to a weekend in the hills. Pick a vehicle and a package, then tell us where to meet you.",
-    hero: "/images/coast.webp",
+    hero: "/images/kdh-coast.webp",
   },
   vehicles,
-  packages: vehicles.flatMap(({ id: vehicle }, i) => [
-    ...(i === 2 || i === 5
-      ? []
-      : [
-          {
-            id: "h" + i,
-            vehicle,
-            name: "Wedding hire",
-            category: "Hire",
-            hours: 5,
-            price: [35000, 32000, 0, 38000, 15000][i],
-            details:
-              "Includes a driver and up to 60 km. Flowers by arrangement.",
-          },
-        ]),
-    ...(i === 0 || i === 3
-      ? []
-      : [
-          {
-            id: "t" + i,
-            vehicle,
-            name: "Island day tour",
-            category: "Tour",
-            hours: 10,
-            price: [0, 28000, 22000, 0, 12500, 18000][i],
-            details:
-              "Includes a driver and up to 150 km. Plan your stops with us.",
-          },
-        ]),
+  packages: fleet.flatMap(({ id: vehicle, hire, tour }) => [
+    {
+      id: vehicle + "-hire",
+      vehicle,
+      name: "Wedding hire",
+      category: "Hire",
+      hours: 5,
+      price: hire,
+      details: "Includes a driver and up to 60 km. Flowers by arrangement.",
+    },
+    {
+      id: vehicle + "-tour",
+      vehicle,
+      name: "Island day tour",
+      category: "Tour",
+      hours: 10,
+      price: tour,
+      details: "Includes a driver and up to 150 km. Plan your stops with us.",
+    },
   ]),
   gallery: vehicles.map((v) => ({ id: v.id, caption: v.name, image: v.image })),
   faq: [

@@ -12,7 +12,7 @@ import {
 import { local, requestSchema, editSchema } from "../lib/model";
 
 const data = editSchema.parse({
-  packageId: "h1",
+  packageId: "axio-hire",
   revision: 0,
   version: 0,
   status: "Pending",
@@ -52,15 +52,15 @@ test("a pending request holds the entire vehicle, including other packages", asy
   assert.equal(success.length, 1);
   const { id } = success[0].value;
   const busy = await unavailable({ ...data, category: "All" });
-  assert.deepEqual(busy.busy.sort(), ["h1", "t1"]);
+  assert.deepEqual(busy.busy.sort(), ["axio-hire", "axio-tour"]);
   await assert.rejects(
-    reserve({ ...data, packageId: "t1", time: "13:59" }),
+    reserve({ ...data, packageId: "axio-tour", time: "13:59" }),
     /already reserved/,
   );
   const adjacent = await reserve({ ...data, time: "14:00" });
   await remove(adjacent.id, 1);
-  const price = c.packages.find((p) => p.id === "h1")!.price;
-  c.packages.find((p) => p.id === "h1")!.price = 999;
+  const price = c.packages.find((p) => p.id === "axio-hire")!.price;
+  c.packages.find((p) => p.id === "axio-hire")!.price = 999;
   await saveCatalog(c);
   await assert.rejects(saveCatalog(c), /changed/);
   const edit = { ...data, id, version: 1, revision: 1 };

@@ -57,8 +57,8 @@ export default async function Home() {
             src={s.hero}
             alt={s.name + " car rental"}
             fill
-            sizes="(max-width: 767px) 175vw, 100vw"
-            className="object-cover object-right"
+            sizes="(max-width: 767px) 195vw, 100vw"
+            className="object-cover object-right md:object-center"
           />
         </div>
       </section>

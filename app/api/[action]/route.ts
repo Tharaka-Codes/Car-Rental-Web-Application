@@ -1,3 +1,4 @@
+import { preview } from "@/lib/preview";
 import { z } from "zod";
 import sharp from "sharp";
 import { authenticated, body, limit, logout, signIn } from "@/lib/security";
@@ -20,7 +21,12 @@ import {
 } from "@/lib/model";
 
 async function handle(req: Request, action: string) {
-  if (req.headers.get("origin") !== new URL(process.env.SITE_URL!).origin)
+  const origin = req.headers.get("origin");
+  if (
+    !origin ||
+    (origin !== new URL(process.env.SITE_URL!).origin &&
+      origin !== preview?.origin)
+  )
     throw new Problem("Invalid origin.", 403);
   if (
     !["login", "availability", "reserve"].includes(action) &&

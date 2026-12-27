@@ -1,6 +1,8 @@
+import { preview } from "./lib/preview";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: preview ? [preview.hostname] : [],
   poweredByHeader: false,
   devIndicators: false,
   async headers() {

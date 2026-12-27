@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,6 +36,11 @@ import {
 type SearchInput = z.infer<typeof searchSchema>;
 type Car = ReturnType<typeof options>[number];
 const categories = searchSchema.shape.category.options;
+// A slow mobile connection can show the server HTML before tap handlers attach.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function Fleet({
   catalog,
   home = false,
@@ -43,6 +48,7 @@ export function Fleet({
   catalog: Catalog;
   home?: boolean;
 }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [results, setResults] = useState<{
     query: SearchInput;
     busy: string[];
@@ -113,7 +119,7 @@ export function Fleet({
           <Field icon={Clock3} label="Pick-up time" name="time" type="time" />
           <Button
             type="submit"
-            disabled={form.formState.isSubmitting}
+            disabled={!ready || form.formState.isSubmitting}
             className="h-14 gap-3 px-2 text-lg!"
           >
             <Search />
@@ -155,6 +161,7 @@ export function Fleet({
               {categories.map((c) => (
                 <Button
                   key={c}
+                  disabled={!ready}
                   aria-pressed={category === c}
                   variant={category === c ? "default" : "outline"}
                   className="px-6"
@@ -170,6 +177,7 @@ export function Fleet({
           {cars.map((v, index) => (
             <Card key={v.id} className="gap-0 py-0 shadow-none ring-border">
               <button
+                disabled={!ready}
                 onClick={() => select(v)}
                 className="relative aspect-[1.9] overflow-hidden"
                 aria-label={"View " + v.name}
@@ -211,11 +219,13 @@ export function Fleet({
                     </strong>
                   </p>
                   <Button
+                    disabled={!ready}
                     onClick={() => select(v)}
                     variant="secondary"
                     className="px-4"
                   >
-                    View packages <ArrowRight />
+                    {ready ? "View packages" : "Loading packages…"}{" "}
+                    <ArrowRight />
                   </Button>
                 </div>
               </div>

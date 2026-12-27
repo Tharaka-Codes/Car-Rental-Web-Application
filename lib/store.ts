@@ -192,7 +192,7 @@ export function reserve(input: z.infer<typeof editSchema>, admin = false) {
     };
     await bookings.replaceOne(
       { _id: id },
-      { _id: id, ...row },
+      row,
       { session, upsert: true },
     );
     return { id };

@@ -9,6 +9,7 @@ export async function authenticated() {
   const key = (await cookies()).get("rental_session")?.value;
   return (
     !!key &&
+    /^[0-9a-f]{64}$/.test(key) &&
     !!(await (
       await connect()
     ).tokens.findOne({ _id: digest(key), expires: { $gt: new Date() } }))
@@ -17,7 +18,8 @@ export async function authenticated() {
 export async function logout() {
   const jar = await cookies();
   const key = jar.get("rental_session")?.value;
-  if (key) await (await connect()).tokens.deleteOne({ _id: digest(key) });
+  if (key && /^[0-9a-f]{64}$/.test(key))
+    await (await connect()).tokens.deleteOne({ _id: digest(key) });
   jar.delete("rental_session");
   return { ok: true };
 }

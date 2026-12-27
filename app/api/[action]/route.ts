@@ -30,24 +30,26 @@ async function handle(req: Request, action: string) {
   if (action === "upload") {
     await limit(req, action, 100);
     const data = await body(req, 5000000);
-    const photo = await sharp(data, { limitInputPixels: 24000000 })
+    const image = sharp(data, { limitInputPixels: 24000000 });
+    const info = await image.metadata().catch(() => null);
+    if (
+      !info ||
+      !["jpeg", "png", "webp"].includes(info.format) ||
+      info.width * info.height > 24000000
+    )
+      throw new Problem("Use JPG, PNG or WebP up to 24 megapixels.", 400);
+    const photo = await image
       .rotate()
       .resize({ width: 2048, withoutEnlargement: true })
       .webp({ quality: 85 })
       .toBuffer()
       .catch(() => null);
-    if (
-      !photo ||
-      !["jpeg", "png", "webp"].includes(
-        (await sharp(data).metadata()).format ?? "",
-      )
-    )
-      throw new Problem("Use a valid JPG, PNG or WebP photo.", 400);
+    if (!photo) throw new Problem("Use a valid JPG, PNG or WebP photo.", 400);
     const { insertedId } = await (
       await connect()
     ).db
       .collection("photos")
-      .insertOne({ photo });
+      .insertOne({ photo, expires: new Date(Date.now() + 86400000) });
     return { image: "/api/photo/" + insertedId };
   }
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json")

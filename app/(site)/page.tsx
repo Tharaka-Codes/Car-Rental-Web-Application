@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { site, meta } from "@/lib/site";
 import Image from "next/image";
 import { Fleet } from "@/components/fleet";
@@ -9,6 +10,7 @@ export default async function Home() {
   return (
     <>
       <script
+        nonce={(await headers()).get("x-nonce") ?? undefined}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
@@ -53,7 +55,7 @@ export default async function Home() {
           <Image
             preload
             src={s.hero}
-            alt="A Land Cruiser on Sri Lanka’s southern coast"
+            alt={s.name + " car rental"}
             fill
             sizes="(max-width: 767px) 175vw, 100vw"
             className="object-cover object-right"

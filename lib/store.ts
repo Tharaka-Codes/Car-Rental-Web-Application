@@ -1,4 +1,4 @@
-import { MongoClient, type ClientSession } from "mongodb";
+import { MongoClient, ObjectId, type ClientSession } from "mongodb";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { demo } from "./seed";
@@ -44,6 +44,9 @@ export async function connect() {
     ),
     bookings.createIndex({ "offer.vehicle": 1, start: 1, end: 1, status: 1 }),
     bookings.createIndex({ created: -1 }),
+    db
+      .collection("photos")
+      .createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
     tokens.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
   ])
     .then(() => {})
@@ -112,8 +115,19 @@ async function write<T>(
 }
 const stale = () =>
   new Problem("Details have changed. Refresh the page and try again.");
+function uploadedPhotos(c: Catalog) {
+  return new Set(
+    [
+      c.settings.hero,
+      ...c.gallery.map((v) => v.image),
+      ...c.vehicles.map((v) => v.image),
+    ]
+      .filter((v) => v.startsWith("/api/photo/"))
+      .map((v) => v.slice(-24)),
+  );
+}
 export function saveCatalog(data: Catalog) {
-  return write(async (c, session, { catalog, bookings }) => {
+  return write(async (c, session, { db, catalog, bookings }) => {
     if (c.revision !== data.revision) throw stale();
     const removed = c.vehicles.filter(
       (v) => !data.vehicles.some((n) => n.id === v.id),
@@ -132,6 +146,26 @@ export function saveCatalog(data: Catalog) {
       throw new Problem(
         "This vehicle has upcoming bookings. Hide it or cancel them first.",
       );
+    const before = uploadedPhotos(c),
+      after = uploadedPhotos(data);
+    const added = [...after]
+      .filter((id) => !before.has(id))
+      .map((id) => new ObjectId(id));
+    const unused = [...before]
+      .filter((id) => !after.has(id))
+      .map((id) => new ObjectId(id));
+    const photos = db.collection("photos");
+    if (added.length) {
+      const result = await photos.updateMany(
+        { _id: { $in: added } },
+        { $unset: { expires: "" } },
+        { session },
+      );
+      if (result.matchedCount !== added.length)
+        throw new Problem("Photo expired. Upload it again.");
+    }
+    if (unused.length)
+      await photos.deleteMany({ _id: { $in: unused } }, { session });
     await catalog.updateOne(
       { _id: "site" },
       { $set: { data: { ...data, revision: c.revision + 1 } } },
@@ -161,6 +195,8 @@ export function reserve(input: z.infer<typeof editSchema>, admin = false) {
       throw stale();
     const end = start + offer.hours * 3600000;
     if (active.$in.includes(input.status)) {
+      if (!vehicle && (!old || !active.$in.includes(old.status)))
+        throw new Problem("Select an existing vehicle.");
       if ((!keep || !active.$in.includes(old.status)) && !future(input))
         throw new Problem("Choose a future date and time.");
       if (
@@ -190,11 +226,7 @@ export function reserve(input: z.infer<typeof editSchema>, admin = false) {
       offer,
       car: keep ? old.car : vehicle!.name,
     };
-    await bookings.replaceOne(
-      { _id: id },
-      row,
-      { session, upsert: true },
-    );
+    await bookings.replaceOne({ _id: id }, row, { session, upsert: true });
     return { id };
   });
 }

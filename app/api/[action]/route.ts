@@ -1,7 +1,14 @@
 import { preview } from "@/lib/preview";
 import { z } from "zod";
 import sharp from "sharp";
-import { authenticated, body, limit, logout, signIn } from "@/lib/security";
+import {
+  authenticated,
+  changePassword,
+  body,
+  limit,
+  logout,
+  signIn,
+} from "@/lib/security";
 import {
   connect,
   Problem,
@@ -13,6 +20,7 @@ import {
 } from "@/lib/store";
 import {
   catalogSchema,
+  changePasswordSchema,
   editSchema,
   id,
   login,
@@ -67,6 +75,11 @@ async function handle(req: Request, action: string) {
     case "login":
       await limit(req, action, 10);
       return signIn(login.parse(input).password);
+    case "change-password": {
+      await limit(req, action, 5);
+      const data = changePasswordSchema.parse(input);
+      return changePassword(data.currentPassword, data.newPassword);
+    }
     case "logout":
       return logout();
     case "availability":

@@ -13,7 +13,11 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [the website](http://localhost:3000) or [the admin panel](http://localhost:3000/admin). The local password is in the ignored file `.env.admin.local`. Running the password command again replaces the hash in `.env.local`. Restart the server after rotation. Keep both files private.
+Open [the website](http://localhost:3000) or [the admin panel](http://localhost:3000/admin). The initial local password is in the ignored file `.env.admin.local`. Keep both files private. The first login attempt initializes the admin credential in MongoDB from `ADMIN_HASH`. After initialization the database controls sign-in. Changing the environment variable alone does not reset the password.
+
+Go to **Admin → Security → Change password**. Enter the current password, choose a unique password of 15–128 characters and confirm it. Save it in a password manager. This invalidates all sessions. The original local password file is not updated.
+
+For recovery only, an operator with database access can run `node --env-file=.env.local scripts/password.mjs --reset` in a private terminal. Verify the target database first. This replaces the current password immediately, signs out all sessions and prints a random password once. Do not log the output.
 
 With the example URI, the dev command starts a loopback MongoDB replica set on port 27027 if needed. The first run downloads MongoDB. Local data lives in `.cache/rental-db`. Clearing this directory loses local changes. Use `npm run db` to run it separately. A custom URI should include the database name and point to an existing replica set or Atlas cluster.
 
@@ -33,7 +37,7 @@ All times use Sri Lanka time. A pending or confirmed reservation blocks that veh
 - `lib/security.ts` manages password checks, server sessions, request limits and body sizes. `proxy.ts` generates a fresh script nonce per page.
 - `app/globals.css` holds theme colors. The Dosis font is served locally. The public site uses Next Image and WebP.
 
-Run `npm run lint`, `npm test` and `npm run build`. Integration tests start a separate temporary database. For browser checks, start the demo on port 3000, install Chromium with `npx playwright install chromium --only-shell`, then run `npx playwright test tests/rental.spec.ts`. Browser tests create and remove records in the running demo. Use a disposable local database.
+Run `npm run lint`, `npm test` and `npm run build`. After building, `npx playwright test tests/password.spec.ts` verifies password changes against a temporary database on an isolated app server using port 3197. Integration tests start a separate temporary database. For browser checks, start the demo on port 3000, install Chromium with `npx playwright install chromium --only-shell`, then run `npx playwright test tests/rental.spec.ts`. Browser tests create and remove records in the running demo. Use a disposable local database.
 
 ## Before going live
 

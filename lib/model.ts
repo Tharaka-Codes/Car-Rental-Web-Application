@@ -140,3 +140,25 @@ export function options(
     }))
     .filter((v) => v.offers.length);
 }
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: login.shape.password,
+    newPassword: z
+      .string()
+      .min(15, "Use at least 15 characters.")
+      .max(128)
+      .refine(
+        (value) => value.trim().length >= 15,
+        "Use at least 15 characters without counting spaces at either end.",
+      ),
+    confirmPassword: z.string().max(128),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    path: ["newPassword"],
+    message: "Choose a different password.",
+  });

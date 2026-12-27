@@ -23,6 +23,7 @@ import { Brand } from "../brand";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { api, issue, Field } from "../forms";
+import { PasswordSettings } from "./password-settings";
 import { Reservations } from "./reservations";
 import { CatalogPanel } from "./editor";
 const sections = {
@@ -32,28 +33,38 @@ const sections = {
   gallery: ["Gallery", Images],
   faq: ["FAQ", MessageCircleQuestion],
   settings: ["Site settings", Settings],
+  security: ["Security", LockKeyhole],
 } as const;
-export function Login({ name }: { name: string }) {
+export function Login({ name, changed }: { name: string; changed: boolean }) {
   const form = useForm({ resolver: zodResolver(login) });
   return (
     <main className="min-h-dvh bg-muted grid place-items-center p-5">
       <Card className="w-full max-w-sm p-8">
         <Brand name={name} />
         <h1 className="text-3xl">Admin sign in</h1>
+        {changed && (
+          <p role="status">Password changed. Sign in with your new password.</p>
+        )}
         <FormProvider {...form}>
           <form
+            method="post"
             noValidate
             className="grid gap-6"
             onSubmit={form.handleSubmit(async (values) => {
               try {
                 await api("login", values);
-                location.reload();
+                location.replace("/admin");
               } catch (e) {
                 form.setError("password", { message: issue(e) });
               }
             })}
           >
-            <Field name="password" label="Password" type="password" />
+            <Field
+              name="password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+            />
             <Button disabled={form.formState.isSubmitting} type="submit">
               <LockKeyhole />
               Sign in
@@ -123,7 +134,7 @@ function Console({ initial, version }: Props) {
               onClick={async () => {
                 try {
                   await api("logout", {});
-                  location.reload();
+                  location.replace("/admin");
                 } catch (e) {
                   issue(e);
                 }
@@ -135,7 +146,9 @@ function Console({ initial, version }: Props) {
           </div>
         </header>
         <main className="p-4 sm:p-8 flex-1">
-          {tab === "reservations" ? (
+          {tab === "security" ? (
+            <PasswordSettings />
+          ) : tab === "reservations" ? (
             <Reservations c={data} />
           ) : (
             <CatalogPanel key={tab} c={data} section={tab} />

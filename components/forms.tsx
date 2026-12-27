@@ -37,6 +37,7 @@ export type FieldProps = {
   type?: string;
   icon?: LucideIcon;
   min?: string;
+  autoComplete?: string;
 };
 export function Field({
   name,
@@ -45,6 +46,7 @@ export function Field({
   type = "text",
   icon: Icon,
   min,
+  autoComplete,
 }: FieldProps) {
   const {
     register,
@@ -77,7 +79,7 @@ export function Field({
         ) : type === "textarea" ? (
           <Textarea {...props} />
         ) : (
-          <Input {...props} min={min} type={type} />
+          <Input {...props} autoComplete={autoComplete} min={min} type={type} />
         )}
         {error && (
           <p

@@ -16,7 +16,7 @@ export function Navigation({
   const [open, set] = useState(false);
   return (
     <header className="relative z-20 bg-background">
-      <div className="wrap flex items-center justify-between gap-3 h-18 lg:h-21">
+      <div className="wrap flex items-center justify-between gap-1 sm:gap-3 h-18 lg:h-21">
         <Brand name={name} />
         <nav
           className={
@@ -40,7 +40,7 @@ export function Navigation({
           nativeButton={false}
           render={<Link href={path === "/" ? "#search" : "/vehicles#search"} />}
           variant="secondary"
-          className="ml-auto h-11 gap-2 px-3 lg:ml-0 lg:px-6"
+          className="ml-auto max-sm:[&_svg]:hidden max-sm:px-2 h-11 gap-2 px-3 lg:ml-0 lg:px-6"
           onClick={() => set(false)}
         >
           Book now <ArrowUpRight />

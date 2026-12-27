@@ -75,7 +75,7 @@ export const catalogSchema = z
       });
   });
 export type Catalog = z.infer<typeof catalogSchema>;
-export type Package = Catalog["packages"][number];
+type Package = Catalog["packages"][number];
 export const when = (date: string, time: string) =>
   Date.parse(date + "T" + time + ":00+05:30");
 export const local = (ms: number) =>
@@ -88,14 +88,14 @@ const slot = z.object({
 export const future = (s: z.infer<typeof slot>) =>
   when(s.date, s.time) > Date.now() &&
   when(s.date, s.time) < Date.now() + 730 * 86400000;
-export const dateRule = {
+const dateRule = {
   path: ["date"],
   message: "Choose a future time within two years (Sri Lanka).",
 };
 export const searchSchema = slot
   .extend({ category: z.enum(["All", "Hire", "Tour"]) })
   .refine(future, dateRule);
-export const guest = slot.extend({
+const guest = slot.extend({
   packageId: id,
   name: line(80),
   phone,
